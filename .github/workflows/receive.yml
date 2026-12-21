@@ -1,0 +1,26 @@
+name: Verify and publish MetroAtlas.exe
+on:
+  push:
+    branches: ['delivery/*']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.repository == 'Microslon3/MetroAtlas-Releases'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check file, stage release and verify upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DELIVERY_KEY: ${{ secrets.DELIVERY_KEY }}
+        run: node .github/receive.mjs
+      - name: Acknowledge successful delivery
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$GITHUB_REF_NAME"
